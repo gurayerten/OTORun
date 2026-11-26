@@ -151,8 +151,16 @@ def run_fear_greed_check(state: Optional[Dict[str, Any]] = None) -> Optional[Dic
 
 def fmt_fear_greed(report: Dict[str, Any]) -> str:
     updated = datetime.fromtimestamp(report["timestamp"], timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    lines = ["🌡️ KRİPTO PİYASA DUYARLILIĞI", "",
-             f"Fear & Greed: {report['value']}/100 — {report['classification']}"]
+    classifications = {
+        "Extreme Fear": "Aşırı Korku",
+        "Fear": "Korku",
+        "Neutral": "Nötr",
+        "Greed": "Açgözlülük",
+        "Extreme Greed": "Aşırı Açgözlülük",
+    }
+    classification = classifications.get(report["classification"], report["classification"])
+    lines = ["🌡️ KRİPTO PİYASASI DUYARLILIK ENDEKSİ", "",
+             f"Piyasa duyarlılığı: {report['value']}/100 — {classification}"]
     if report.get("day_delta") is not None:
         sign = "+" if report["day_delta"] > 0 else ""
         lines.append(f"24 saatlik değişim: {sign}{report['day_delta']} puan (önceki: {report['previous_value']})")
@@ -161,9 +169,7 @@ def fmt_fear_greed(report: Dict[str, Any]) -> str:
         lines.append(f"7 günlük değişim: {sign}{report['week_delta']} puan (önceki: {report['week_value']})")
     if report.get("notable_change"):
         lines.append("⚠️ Günlük hareket belirgin.")
-    lines.extend(["", f"Veri zamanı: {updated}",
-                  "Not: Bu, Alternative.me'nin geniş kripto piyasası duyarlılık endeksidir; Binance vadeli pozisyonlanmasını ölçmez ve tek başına işlem sinyali değildir.",
-                  "Kaynak: Alternative.me Crypto Fear & Greed Index (alternative.me)"])
+    lines.extend(["", f"Veri zamanı: {updated}"])
     return "\n".join(lines)
 
 

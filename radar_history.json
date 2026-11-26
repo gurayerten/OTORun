@@ -297,5 +297,649 @@
       540252.9567675474
     ],
     "last_updated_ts": 1793940041.599934
+  },
+  "INITUSDT": {
+    "seen_count": 14,
+    "first_seen_str": "09:14 UTC",
+    "first_price": 0.21799,
+    "first_rate": -0.01006931,
+    "last_price": 0.27039759,
+    "prev_price": 0.22417,
+    "last_rate": -0.01235703,
+    "last_cvd": 98047742.43503584,
+    "price_change_radar_pct": 24.041281710170207,
+    "price_change_prev_scan_pct": 20.621666592318334,
+    "price_history": [
+      0.2135,
+      0.22083,
+      0.20631,
+      0.22417,
+      0.27039759
+    ],
+    "funding_history": [
+      -0.01853122,
+      -0.01487554,
+      -0.01175708,
+      -0.01029866,
+      -0.01235703
+    ],
+    "oi_history": [
+      69221556.0,
+      67345201.0,
+      66382130.0,
+      64079289.0,
+      76466436.0
+    ],
+    "cvd_history": [
+      -100905561.64694415,
+      -2470502.097130859,
+      -9980551.200781114,
+      18983518.467894264,
+      98047742.43503584
+    ],
+    "last_updated_ts": 1794375192.703404
+  },
+  "BTWUSDT": {
+    "seen_count": 3,
+    "first_seen_str": "00:22 UTC",
+    "first_price": 0.7547,
+    "first_rate": -0.0138212,
+    "last_price": 0.741,
+    "prev_price": 0.7569,
+    "last_rate": -0.01666959,
+    "last_cvd": -1814899.126436291,
+    "price_change_radar_pct": -1.8152908440439968,
+    "price_change_prev_scan_pct": -2.1006738010305224,
+    "price_history": [
+      0.7547,
+      0.7569,
+      0.741
+    ],
+    "funding_history": [
+      -0.0138212,
+      -0.01713597,
+      -0.01666959
+    ],
+    "oi_history": [
+      19085414.0,
+      19163879.0,
+      19390067.0
+    ],
+    "cvd_history": [
+      -57316.758415638156,
+      -189880.91661826146,
+      -1814899.126436291
+    ],
+    "last_updated_ts": 1794623230.394373
+  },
+  "FWDIUSDT": {
+    "seen_count": 3,
+    "first_seen_str": "00:22 UTC",
+    "first_price": 4.84496798,
+    "first_rate": -0.01175268,
+    "last_price": 4.74002742,
+    "prev_price": 4.80999724,
+    "last_rate": -0.01084947,
+    "last_cvd": -102534.0047347087,
+    "price_change_radar_pct": -2.165970145379582,
+    "price_change_prev_scan_pct": -1.4546748471731086,
+    "price_history": [
+      4.84496798,
+      4.80999724,
+      4.74002742
+    ],
+    "funding_history": [
+      -0.01175268,
+      -0.01221889,
+      -0.01084947
+    ],
+    "oi_history": [
+      109850.97,
+      109028.24,
+      111471.17
+    ],
+    "cvd_history": [
+      -40568.53160148271,
+      -86190.37635112558,
+      -102534.0047347087
+    ],
+    "last_updated_ts": 1794623231.628596
+  },
+  "BERAUSDT": {
+    "seen_count": 1,
+    "first_seen_str": "02:27 UTC",
+    "first_price": 0.1255,
+    "first_rate": -0.0114882,
+    "last_price": 0.1255,
+    "prev_price": 0.1255,
+    "last_rate": -0.0114882,
+    "last_cvd": 12514383.027683299,
+    "price_change_radar_pct": 0.0,
+    "price_change_prev_scan_pct": 0.0,
+    "price_history": [
+      0.1255
+    ],
+    "funding_history": [
+      -0.0114882
+    ],
+    "oi_history": [
+      55473146.7
+    ],
+    "cvd_history": [
+      12514383.027683299
+    ],
+    "last_updated_ts": 1794623231.04389
+  },
+  "BARDUSDT": {
+    "seen_count": 3,
+    "first_seen_str": "16:45 UTC",
+    "first_price": 0.09386714,
+    "first_rate": -0.01031928,
+    "last_price": 0.0954,
+    "prev_price": 0.0958225,
+    "last_rate": -0.01186762,
+    "last_cvd": 5805300.956765679,
+    "price_change_radar_pct": 1.6330102312694272,
+    "price_change_prev_scan_pct": -0.4409194082809426,
+    "price_history": [
+      0.09386714,
+      0.0958225,
+      0.0954
+    ],
+    "funding_history": [
+      -0.01031928,
+      -0.01186741,
+      -0.01186762
+    ],
+    "oi_history": [
+      65739276.0,
+      65284021.0,
+      65613984.0
+    ],
+    "cvd_history": [
+      2278174.92982544,
+      5227921.607013608,
+      5805300.956765679
+    ],
+    "last_updated_ts": 1795287030.212185
+  },
+  "RAREUSDT": {
+    "seen_count": 7,
+    "first_seen_str": "20:16 UTC",
+    "first_price": 0.0137739,
+    "first_rate": -0.01772957,
+    "last_price": 0.01456083,
+    "prev_price": 0.01462,
+    "last_rate": -0.01061381,
+    "last_cvd": 1012896.0916568242,
+    "price_change_radar_pct": 5.713196698102934,
+    "price_change_prev_scan_pct": -0.4047195622434953,
+    "price_history": [
+      0.01385,
+      0.01554,
+      0.01569,
+      0.01462,
+      0.01456083
+    ],
+    "funding_history": [
+      -0.01030361,
+      -0.01350074,
+      -0.01041507,
+      -0.01043773,
+      -0.01061381
+    ],
+    "oi_history": [
+      302026210.0,
+      361304878.0,
+      379762484.0,
+      353325834.0,
+      350823354.0
+    ],
+    "cvd_history": [
+      2185072.158359189,
+      7114764.565376301,
+      9097134.856235541,
+      -1042702.8324134523,
+      1012896.0916568242
+    ],
+    "last_updated_ts": 1795296497.875795
+  },
+  "SKRUSDT": {
+    "seen_count": 1,
+    "first_seen_str": "02:41 UTC",
+    "first_price": 0.01128168,
+    "first_rate": -0.01069935,
+    "last_price": 0.01128168,
+    "prev_price": 0.01128168,
+    "last_rate": -0.01069935,
+    "last_cvd": 8774763.612036506,
+    "price_change_radar_pct": 0.0,
+    "price_change_prev_scan_pct": 0.0,
+    "price_history": [
+      0.01128168
+    ],
+    "funding_history": [
+      -0.01069935
+    ],
+    "oi_history": [
+      253719460.0
+    ],
+    "cvd_history": [
+      8774763.612036506
+    ],
+    "last_updated_ts": 1794796875.52959
+  },
+  "ZKPUSDT": {
+    "seen_count": 1,
+    "first_seen_str": "00:37 UTC",
+    "first_price": 0.03250721,
+    "first_rate": -0.0100044,
+    "last_price": 0.03250721,
+    "prev_price": 0.03250721,
+    "last_rate": -0.0100044,
+    "last_cvd": -1506560.0843292866,
+    "price_change_radar_pct": 0.0,
+    "price_change_prev_scan_pct": 0.0,
+    "price_history": [
+      0.03250721
+    ],
+    "funding_history": [
+      -0.0100044
+    ],
+    "oi_history": [
+      93241163.0
+    ],
+    "cvd_history": [
+      -1506560.0843292866
+    ],
+    "last_updated_ts": 1795048663.741068
+  },
+  "CYBERUSDT": {
+    "seen_count": 2,
+    "first_seen_str": "02:23 UTC",
+    "first_price": 0.22752372,
+    "first_rate": -0.01195372,
+    "last_price": 0.2195,
+    "prev_price": 0.22752372,
+    "last_rate": -0.01050905,
+    "last_cvd": -2451174.4224647484,
+    "price_change_radar_pct": -3.5265421996440685,
+    "price_change_prev_scan_pct": -3.5265421996440685,
+    "price_history": [
+      0.22752372,
+      0.2195
+    ],
+    "funding_history": [
+      -0.01195372,
+      -0.01050905
+    ],
+    "oi_history": [
+      26556234.9,
+      25903605.7
+    ],
+    "cvd_history": [
+      -1668458.2009403082,
+      -2451174.4224647484
+    ],
+    "last_updated_ts": 1795231454.757922
+  },
+  "MSTUUSDT": {
+    "seen_count": 3,
+    "first_seen_str": "04:25 UTC",
+    "first_price": 8.25638224,
+    "first_rate": -0.01026462,
+    "last_price": 7.99485366,
+    "prev_price": 8.20046989,
+    "last_rate": -0.01113033,
+    "last_cvd": -1716523.3946859667,
+    "price_change_radar_pct": -3.167592928691734,
+    "price_change_prev_scan_pct": -2.5073713184501476,
+    "price_history": [
+      8.25638224,
+      8.20046989,
+      7.99485366
+    ],
+    "funding_history": [
+      -0.01026462,
+      -0.01023198,
+      -0.01113033
+    ],
+    "oi_history": [
+      132118.83,
+      131574.5,
+      143517.94
+    ],
+    "cvd_history": [
+      -1753437.327210909,
+      -1586716.354469569,
+      -1716523.3946859667
+    ],
+    "last_updated_ts": 1795242386.057656
+  },
+  "ENSOUSDT": {
+    "seen_count": 13,
+    "first_seen_str": "05:25 UTC",
+    "first_price": 0.46433992,
+    "first_rate": -0.01123929,
+    "last_price": 0.50274947,
+    "prev_price": 0.5121,
+    "last_rate": -0.011679,
+    "last_cvd": 1918268.9304007655,
+    "price_change_radar_pct": 8.27186040778058,
+    "price_change_prev_scan_pct": -1.8259187658660354,
+    "price_history": [
+      0.49467385,
+      0.4936,
+      0.48855666,
+      0.5121,
+      0.50274947
+    ],
+    "funding_history": [
+      -0.01313448,
+      -0.0144944,
+      -0.01546205,
+      -0.01506232,
+      -0.011679
+    ],
+    "oi_history": [
+      12112877.3,
+      12071592.3,
+      11950040.0,
+      12667482.2,
+      12504757.9
+    ],
+    "cvd_history": [
+      5898616.348180328,
+      4425489.9230434215,
+      282936.5847532388,
+      2600665.036095422,
+      1918268.9304007655
+    ],
+    "last_updated_ts": 1795329240.905262
+  },
+  "AIGENSYNUSDT": {
+    "seen_count": 1,
+    "first_seen_str": "08:49 UTC",
+    "first_price": 0.01587435,
+    "first_rate": -0.01106851,
+    "last_price": 0.01587435,
+    "prev_price": 0.01587435,
+    "last_rate": -0.01106851,
+    "last_cvd": 2824847.348569882,
+    "price_change_radar_pct": 0.0,
+    "price_change_prev_scan_pct": 0.0,
+    "price_history": [
+      0.01587435
+    ],
+    "funding_history": [
+      -0.01106851
+    ],
+    "oi_history": [
+      210440957.0
+    ],
+    "cvd_history": [
+      2824847.348569882
+    ],
+    "last_updated_ts": 1795337397.39131
+  },
+  "ACEUSDT": {
+    "seen_count": 10,
+    "first_seen_str": "19:11 UTC",
+    "first_price": 0.06030078,
+    "first_rate": -0.01789885,
+    "last_price": 0.06607,
+    "prev_price": 0.06854862,
+    "last_rate": -0.02,
+    "last_cvd": -4898454.965206903,
+    "price_change_radar_pct": 9.567405264077854,
+    "price_change_prev_scan_pct": -3.6158568910650586,
+    "price_history": [
+      0.07136,
+      0.07036914,
+      0.06872,
+      0.06854862,
+      0.06607
+    ],
+    "funding_history": [
+      -0.01728219,
+      -0.01879231,
+      -0.02,
+      -0.02,
+      -0.02
+    ],
+    "oi_history": [
+      75566494.87,
+      75189138.15,
+      75123739.91,
+      76899923.36,
+      78175436.77
+    ],
+    "cvd_history": [
+      6366781.283667624,
+      2968938.589332191,
+      -682744.0281341706,
+      -1338420.2317377615,
+      -4898454.965206903
+    ],
+    "last_updated_ts": 1795432954.917523
+  },
+  "EWZSUSDT": {
+    "seen_count": 4,
+    "first_seen_str": "02:34 UTC",
+    "first_price": 10.518,
+    "first_rate": -0.01498002,
+    "last_price": 10.37209706,
+    "prev_price": 10.31266335,
+    "last_rate": -0.01557103,
+    "last_cvd": 5312.215012367426,
+    "price_change_radar_pct": -1.3871737972998757,
+    "price_change_prev_scan_pct": 0.5763177559752343,
+    "price_history": [
+      10.518,
+      10.262,
+      10.31266335,
+      10.37209706
+    ],
+    "funding_history": [
+      -0.01498002,
+      -0.02,
+      -0.01782123,
+      -0.01557103
+    ],
+    "oi_history": [
+      35245.17,
+      36344.98,
+      36340.78,
+      36350.74
+    ],
+    "cvd_history": [
+      11902.524786238802,
+      -22274.625976716063,
+      5813.463719329367,
+      5312.215012367426
+    ],
+    "last_updated_ts": 1795585023.427328
+  },
+  "CSOPSAMSUNG2LUSDT": {
+    "seen_count": 1,
+    "first_seen_str": "15:27 UTC",
+    "first_price": 4.59622624,
+    "first_rate": 0.01,
+    "last_price": 4.59622624,
+    "prev_price": 4.59622624,
+    "last_rate": 0.01,
+    "last_cvd": 1726715.1881734333,
+    "price_change_radar_pct": 0.0,
+    "price_change_prev_scan_pct": 0.0,
+    "price_history": [
+      4.59622624
+    ],
+    "funding_history": [
+      0.01
+    ],
+    "oi_history": [
+      294362.02
+    ],
+    "cvd_history": [
+      1726715.1881734333
+    ],
+    "last_updated_ts": 1795447623.972673
+  },
+  "FRHCUSDT": {
+    "seen_count": 1,
+    "first_seen_str": "05:51 UTC",
+    "first_price": 164.62,
+    "first_rate": -0.01705533,
+    "last_price": 164.62,
+    "prev_price": 164.62,
+    "last_rate": -0.01705533,
+    "last_cvd": 49758.0474395921,
+    "price_change_radar_pct": 0.0,
+    "price_change_prev_scan_pct": 0.0,
+    "price_history": [
+      164.62
+    ],
+    "funding_history": [
+      -0.01705533
+    ],
+    "oi_history": [
+      2167.97
+    ],
+    "cvd_history": [
+      49758.0474395921
+    ],
+    "last_updated_ts": 1795499464.874076
+  },
+  "BIGTIMEUSDT": {
+    "seen_count": 3,
+    "first_seen_str": "04:36 UTC",
+    "first_price": 0.005229,
+    "first_rate": -0.01562416,
+    "last_price": 0.00647317,
+    "prev_price": 0.006356,
+    "last_rate": -0.01076565,
+    "last_cvd": 16432185.902627872,
+    "price_change_radar_pct": 23.793650793650798,
+    "price_change_prev_scan_pct": 1.8434550031466435,
+    "price_history": [
+      0.005229,
+      0.006356,
+      0.00647317
+    ],
+    "funding_history": [
+      -0.01562416,
+      -0.02,
+      -0.01076565
+    ],
+    "oi_history": [
+      855718875.0,
+      1097386931.0,
+      1569235010.0
+    ],
+    "cvd_history": [
+      11874626.893947005,
+      48820533.58312664,
+      16432185.902627872
+    ],
+    "last_updated_ts": 1795606891.163979
+  },
+  "UVXYUSDT": {
+    "seen_count": 3,
+    "first_seen_str": "11:41 UTC",
+    "first_price": 27.29,
+    "first_rate": -0.01135188,
+    "last_price": 27.63,
+    "prev_price": 27.51226313,
+    "last_rate": -0.01038109,
+    "last_cvd": 2873274.5519869463,
+    "price_change_radar_pct": 1.2458776108464635,
+    "price_change_prev_scan_pct": 0.4279432391427484,
+    "price_history": [
+      27.29,
+      27.51226313,
+      27.63
+    ],
+    "funding_history": [
+      -0.01135188,
+      -0.01086519,
+      -0.01038109
+    ],
+    "oi_history": [
+      287770.98,
+      290886.23,
+      306982.19
+    ],
+    "cvd_history": [
+      1540639.5276055015,
+      3998714.8192906664,
+      2873274.5519869463
+    ],
+    "last_updated_ts": 1795614102.087336
+  },
+  "MOVEUSDT": {
+    "seen_count": 4,
+    "first_seen_str": "09:48 UTC",
+    "first_price": 0.00576058,
+    "first_rate": -0.01026779,
+    "last_price": 0.005771,
+    "prev_price": 0.00580701,
+    "last_rate": -0.01030803,
+    "last_cvd": 214320.12275189857,
+    "price_change_radar_pct": 0.1808845637071215,
+    "price_change_prev_scan_pct": -0.6201125880616619,
+    "price_history": [
+      0.00576058,
+      0.005747,
+      0.00580701,
+      0.005771
+    ],
+    "funding_history": [
+      -0.01026779,
+      -0.01043317,
+      -0.01020982,
+      -0.01030803
+    ],
+    "oi_history": [
+      930579524.0,
+      925534105.0,
+      926458825.0,
+      926038379.0
+    ],
+    "cvd_history": [
+      5880730.766456516,
+      5439708.4423959665,
+      5953569.44837509,
+      214320.12275189857
+    ],
+    "last_updated_ts": 1795697439.208067
+  },
+  "MEUSDT": {
+    "seen_count": 2,
+    "first_seen_str": "10:49 UTC",
+    "first_price": 0.04316329,
+    "first_rate": -0.01524389,
+    "last_price": 0.04238,
+    "prev_price": 0.04316329,
+    "last_rate": -0.02,
+    "last_cvd": 5923466.362091895,
+    "price_change_radar_pct": -1.814713382598961,
+    "price_change_prev_scan_pct": -1.814713382598961,
+    "price_history": [
+      0.04316329,
+      0.04238
+    ],
+    "funding_history": [
+      -0.01524389,
+      -0.02
+    ],
+    "oi_history": [
+      93131896.4,
+      101633568.2
+    ],
+    "cvd_history": [
+      6368960.759953546,
+      5923466.362091895
+    ],
+    "last_updated_ts": 1795693794.38766
   }
 }

@@ -661,3 +661,4 @@ if __name__ == "__main__":
         log.info("👋 Bot kapatılıyor, durum diske yazılıyor...")
         # StateManager zaten her değişiklikte persist ediyor, ek işlem gerekmez
         log.info("✅ Bot güvenli şekilde kapatıldı.")
+ 
