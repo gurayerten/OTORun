@@ -181,7 +181,7 @@ class StateManager:
                     indicators[field] = str(val)
         return indicators
 
-    def _log_signal_context(self, symbol, plan, score, bar_time, setup):
+    def _log_signal_context(self, symbol, plan, score, bar_time, setup, screener=None):
         """Sinyal anındaki tüm gösterge değerlerini signal_log.json'a kaydeder."""
         indicators = self._extract_indicators(setup)
         # (Analiz) "type" alanı şema tutarlılığı içindir: log_whale_signal
@@ -205,6 +205,8 @@ class StateManager:
             "logged_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "indicators": indicators,
         }
+        if screener is not None:
+            record["screener"] = dict(screener)
         self.signal_log.append(record)
 
     def _persist(self):
@@ -264,7 +266,7 @@ class StateManager:
             self.alerted[symbol] = str(bar_time)
             self._persist()
 
-    def open_position(self, symbol, plan, score, bar_time, setup=None):
+    def open_position(self, symbol, plan, score, bar_time, setup=None, screener=None):
         with self._lock:
             setup_type = getattr(setup, "setup_type", "Liq Sweep") if setup else "Liq Sweep"
             grade = getattr(setup, "grade", "B") if setup else "B"
@@ -293,7 +295,7 @@ class StateManager:
                 "trailing_active": False,
             }
             # Sinyal bağlam logunu kaydet
-            self._log_signal_context(symbol, plan, score, bar_time, setup)
+            self._log_signal_context(symbol, plan, score, bar_time, setup, screener=screener)
             self._persist()
             side = "LONG" if plan.direction == 1 else "SHORT"
             log.debug(f"Pozisyon açıldı: {symbol} {side} @ {plan.entry:.4f} ({setup_type})")

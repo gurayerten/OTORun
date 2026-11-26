@@ -25,7 +25,7 @@ class _FakeExecutor:
 
 
 def _run_with_positions(monkeypatch, scanned, positions):
-    monkeypatch.setattr(main, "screen_symbols", lambda: scanned)
+    monkeypatch.setattr(main, "screen_symbols_detailed", lambda: (scanned, {}))
     monkeypatch.setattr(main.SETTINGS, "USE_SCREENER", True)
     monkeypatch.setattr(main, "get_request_stats", lambda: {})
     monkeypatch.setattr(main, "ThreadPoolExecutor", _FakeExecutor)

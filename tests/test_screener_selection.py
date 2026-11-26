@@ -6,6 +6,8 @@ import pandas as pd
 
 import exchange
 import screener
+from state_manager import StateManager
+from state_manager import StateManager
 
 
 def _daily(volumes):
@@ -155,3 +157,40 @@ def test_exchange_info_uses_ttl_cache_and_returns_independent_data():
     assert second == {"symbols": []}
     fetch.assert_called_once_with("/fapi/v1/exchangeInfo")
 
+def test_detailed_screening_returns_metadata_and_list_wrapper():
+    ranked = [{
+        "symbol": "AAAUSDT", "composite_score": 0.75, "volume_surge": 2.0,
+        "oi_change_pct": None, "price_change_pct": 3.0, "base_volume": 50.0,
+        "quote_volume": 5000.0,
+    }]
+    with patch.object(screener, "get_trading_symbols", return_value=["AAAUSDT"]), \
+         patch.object(screener, "_stage1_shortlist", return_value=[]), \
+         patch.object(screener, "_stage2_enrich", return_value=[]), \
+         patch.object(screener, "_stage3_rank", return_value=ranked), \
+         patch.object(screener.SETTINGS, "SCREENER_FINAL_COUNT", 1), \
+         patch.object(screener.SETTINGS, "SCREENER_ALWAYS_INCLUDE", ()):
+        symbols, details = screener.screen_symbols_detailed(verbose=False)
+        wrapped = screener.screen_symbols(verbose=False)
+    assert symbols == ["AAAUSDT"]
+    assert wrapped == symbols
+    assert details["AAAUSDT"] == {
+        "rank": 1, "composite_score": 0.75, "volume_surge": 2.0,
+        "oi_change_pct": None, "price_change_pct": 3.0,
+        "base_volume": 50.0, "quote_volume": 5000.0,
+    }
+
+
+def test_signal_history_adds_screener_data_only_when_provided():
+    manager = StateManager.__new__(StateManager)
+    manager.signal_log = []
+    manager._extract_indicators = lambda setup: {}
+    plan = type("Plan", (), {
+        "direction": 1, "entry": 1.0, "sl": 0.9, "tp1": 1.1, "tp2": 1.2, "tp3": 1.3,
+    })()
+    details = {"rank": 1, "composite_score": 0.7}
+
+    manager._log_signal_context("AAAUSDT", plan, 80.0, "bar", None, screener=details)
+    manager._log_signal_context("BBBUSDT", plan, 70.0, "bar", None)
+
+    assert manager.signal_log[0]["screener"] == details
+    assert "screener" not in manager.signal_log[1]

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from config import SETTINGS
 from exchange import get_trading_symbols, get_klines, get_htf_klines, analyze_funding_squeeze, get_request_stats
-from screener import screen_symbols
+from screener import screen_symbols_detailed
 from strategy import SweepEngine, atr, compute_htf_bias, compute_rsi_divergence_array
 from risk import build_trade_plan
 from state_manager import StateManager
@@ -440,7 +440,12 @@ def run_once():
     stats = ScanStats()
     request_counts_before = get_request_stats()
 
-    symbols = list(screen_symbols() if SETTINGS.USE_SCREENER else get_trading_symbols())
+    if SETTINGS.USE_SCREENER:
+        screened_symbols, screener_rows = screen_symbols_detailed()
+        symbols = list(screened_symbols)
+    else:
+        screener_rows = {}
+        symbols = list(get_trading_symbols())
     present = set(symbols)
     extra = [s for s in state.get_open_positions_summary().keys() if s not in present]
     if extra:
@@ -466,6 +471,8 @@ def run_once():
             try:
                 cand = f.result()
                 if cand:
+                    if sym in screener_rows:
+                        cand["screener"] = screener_rows[sym]
                     candidates.append(cand)
             except Exception as e:
                 stats.errors += 1
@@ -477,7 +484,8 @@ def run_once():
         # (Analiz) Tek adaydaki hata kalan adayları ve tur özetini düşürmesin
         try:
             state.open_position(cand["symbol"], cand["plan"], cand["score"],
-                                cand["bar_time"], setup=cand["setup"])
+                                cand["bar_time"], setup=cand["setup"],
+                                screener=cand.get("screener"))
             state.mark_alerted(cand["symbol"], cand["bar_time"])
             _log_signal(cand["symbol"], cand["plan"], cand["score"], cand["htf_bias"], cand["setup"])
             stats.signals.append((cand["symbol"], cand["plan"].direction, cand["plan"].entry,

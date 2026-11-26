@@ -183,13 +183,25 @@ def _stage3_rank(enriched):
     return sorted(enriched, key=lambda r: r["composite_score"], reverse=True)
 
 
-def screen_symbols(verbose=True):
-    """Ana giris noktasi: taranacak parite listesini doner."""
+def screen_symbols_detailed(verbose=True):
+    """Tarama listesini ve seçilen sembollerin screener ölçümlerini döner."""
     universe = get_trading_symbols(limit=None)
     shortlist = _stage1_shortlist(universe)
     enriched = _stage2_enrich(shortlist)
     ranked = _stage3_rank(enriched)
 
+    metadata = {
+        row["symbol"]: {
+            "rank": rank,
+            "composite_score": row["composite_score"],
+            "volume_surge": row["volume_surge"],
+            "oi_change_pct": row["oi_change_pct"],
+            "price_change_pct": row["price_change_pct"],
+            "base_volume": row.get("base_volume"),
+            "quote_volume": row["quote_volume"],
+        }
+        for rank, row in enumerate(ranked, start=1)
+    }
     top = ranked[: SETTINGS.SCREENER_FINAL_COUNT]
     symbols = [row["symbol"] for row in top]
     for always in SETTINGS.SCREENER_ALWAYS_INCLUDE:
@@ -209,4 +221,9 @@ def screen_symbols(verbose=True):
                 f"   {trend} {row['symbol']:<12} skor={row['composite_score']:.2f}  "
                 f"degisim%={change:+.1f}  hacim_x={surge_text}  {oi_text}"
             )
-    return symbols
+    return symbols, metadata
+
+
+def screen_symbols(verbose=True):
+    """Geriye uyumlu liste arayüzü."""
+    return screen_symbols_detailed(verbose)[0]
