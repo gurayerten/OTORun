@@ -439,7 +439,12 @@ def run_once():
     stats = ScanStats()
     request_counts_before = get_request_stats()
 
-    symbols = screen_symbols() if SETTINGS.USE_SCREENER else get_trading_symbols()
+    symbols = list(screen_symbols() if SETTINGS.USE_SCREENER else get_trading_symbols())
+    present = set(symbols)
+    extra = [s for s in state.get_open_positions_summary().keys() if s not in present]
+    if extra:
+        log.info(f"📂 Screener dışı açık pozisyon sembolleri taramaya eklendi: {', '.join(extra)}")
+        symbols.extend(extra)
     log.info(f"🔍 Taranan sembol sayısı: {len(symbols)}")
 
     # Whale Alert aktifse mark price haritasını tur başında TEK seferde çek.
