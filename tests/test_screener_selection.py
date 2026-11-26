@@ -93,7 +93,8 @@ def test_volume_surge_sources_use_daily_partial_or_ticker_without_extra_ticker_c
          patch.object(screener, "_save_oi_history"), \
          patch.object(screener, "get_open_interest", return_value=10.0), \
          patch.object(screener, "get_daily_klines", return_value=_daily([10, 20, 30])), \
-         patch.object(screener.SETTINGS, "SCREENER_VOLUME_SURGE_SOURCE", "daily_partial"):
+         patch.object(screener.SETTINGS, "SCREENER_VOLUME_SURGE_SOURCE", "daily_partial"), \
+         patch.object(screener.SETTINGS, "SCREENER_MIN_BASELINE_DAYS", 0):
         daily_result = screener._stage2_enrich([dict(rows[0])])
     assert daily_result[0]["volume_surge"] == 2.0
 
@@ -102,7 +103,8 @@ def test_volume_surge_sources_use_daily_partial_or_ticker_without_extra_ticker_c
          patch.object(screener, "get_open_interest", return_value=10.0), \
          patch.object(screener, "get_daily_klines", return_value=_daily([10, 20, 30])), \
          patch.object(screener, "get_24hr_tickers") as ticker_call, \
-         patch.object(screener.SETTINGS, "SCREENER_VOLUME_SURGE_SOURCE", "ticker_24h"):
+         patch.object(screener.SETTINGS, "SCREENER_VOLUME_SURGE_SOURCE", "ticker_24h"), \
+         patch.object(screener.SETTINGS, "SCREENER_MIN_BASELINE_DAYS", 0):
         ticker_result = screener._stage2_enrich([dict(rows[0])])
     assert ticker_result[0]["volume_surge"] == 2.0
     ticker_call.assert_not_called()
@@ -114,7 +116,8 @@ def test_default_normalization_preserves_legacy_score_order_when_values_exist():
         {"symbol": "B", "price_change_pct": 3.0, "volume_surge": 3.0, "oi_change_pct": 1.0},
         {"symbol": "C", "price_change_pct": 2.0, "volume_surge": 2.0, "oi_change_pct": 3.0},
     ]
-    ranked = screener._stage3_rank(rows)
+    with patch.object(screener.SETTINGS, "SCREENER_RANK_NORMALIZE", False):
+        ranked = screener._stage3_rank(rows)
     assert [row["symbol"] for row in ranked] == ["B", "C", "A"]
 
 

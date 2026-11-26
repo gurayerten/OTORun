@@ -49,12 +49,12 @@ class Settings:
     SCREENER_ALWAYS_INCLUDE: tuple = ("BTCUSDT", "ETHUSDT")  # her zaman taransın
     SCREENER_VOLUME_BASELINE_DAYS: int = 7  # hacim sıçraması için günlük ortalama penceresi
     SCREENER_OI_HISTORY_FILE: str = "state/oi_history.json"
-    SCREENER_OI_MAX_AGE_SEC: int = 0
+    SCREENER_OI_MAX_AGE_SEC: int = 2700  # Üç tarama aralığı; bundan eski OI karşılaştırması kullanılmaz.
     SCREENER_OI_HISTORY_KEEP_SEC: int = 86400
-    SCREENER_VOLUME_SURGE_SOURCE: str = "daily_partial"
-    SCREENER_MIN_BASELINE_DAYS: int = 0
-    SCREENER_RANK_NORMALIZE: bool = False
-    UNIVERSE_MIN_BARS: int = 0
+    SCREENER_VOLUME_SURGE_SOURCE: str = "ticker_24h"  # Kayan 24s hacmini, tam günlük baseline ile karşılaştırır.
+    SCREENER_MIN_BASELINE_DAYS: int = 7  # Hacim sıçraması için tam 7 günlük baseline ister.
+    SCREENER_RANK_NORMALIZE: bool = True  # Aykırı hacim/OI değerlerinin diğer coinleri sıkıştırmasını önler.
+    UNIVERSE_MIN_BARS: int = 300  # 15 dakikalık grafikte yaklaşık üç günlük geçmiş ister.
     UNIVERSE_MIN_LISTING_DAYS: int = 0
     UNIVERSE_ALLOWED_UNDERLYING_TYPES: tuple = ()
     SCREENER_W_MOMENTUM: float = 0.35
