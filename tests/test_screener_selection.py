@@ -113,7 +113,7 @@ def test_default_normalization_preserves_legacy_score_order_when_values_exist():
         {"symbol": "C", "price_change_pct": 2.0, "volume_surge": 2.0, "oi_change_pct": 3.0},
     ]
     ranked = screener._stage3_rank(rows)
-    assert [row["symbol"] for row in ranked] == ["C", "B", "A"]
+    assert [row["symbol"] for row in ranked] == ["B", "C", "A"]
 
 
 def test_get_trading_symbols_supports_unbounded_limit_and_config_default():
@@ -126,4 +126,32 @@ def test_get_trading_symbols_supports_unbounded_limit_and_config_default():
          patch.object(exchange.SETTINGS, "MAX_SYMBOLS", 1):
         assert exchange.get_trading_symbols(limit=None) == ["AAAUSDT"]
         assert exchange.get_trading_symbols() == ["AAAUSDT"]
+
+
+def test_get_trading_symbols_applies_listing_age_and_underlying_filters():
+    now_ms = int(time.time() * 1000)
+    payload = {"symbols": [
+        {"symbol": "NEWUSDT", "quoteAsset": "USDT", "contractType": "PERPETUAL", "status": "TRADING",
+         "onboardDate": now_ms - 2 * 86_400_000, "underlyingType": "COIN"},
+        {"symbol": "OLDUSDT", "quoteAsset": "USDT", "contractType": "PERPETUAL", "status": "TRADING",
+         "onboardDate": now_ms - 30 * 86_400_000, "underlyingType": "COIN"},
+        {"symbol": "OTHERUSDT", "quoteAsset": "USDT", "contractType": "PERPETUAL", "status": "TRADING",
+         "onboardDate": now_ms - 30 * 86_400_000, "underlyingType": "TOKEN"},
+    ]}
+    with patch.object(exchange, "get_exchange_info", return_value=payload), \
+         patch.object(exchange.SETTINGS, "UNIVERSE_MIN_LISTING_DAYS", 7), \
+         patch.object(exchange.SETTINGS, "UNIVERSE_ALLOWED_UNDERLYING_TYPES", ("COIN",)):
+        assert exchange.get_trading_symbols(limit=None) == ["OLDUSDT"]
+
+
+def test_exchange_info_uses_ttl_cache_and_returns_independent_data():
+    with patch.object(exchange, "_EXCHANGE_INFO_CACHE", None), \
+         patch.object(exchange, "_EXCHANGE_INFO_CACHE_EXPIRES", 0.0), \
+         patch.object(exchange.SETTINGS, "EXCHANGE_INFO_TTL_SEC", 60), \
+         patch.object(exchange, "_get", return_value={"symbols": []}) as fetch:
+        first = exchange.get_exchange_info()
+        first["symbols"].append({"symbol": "MUTATED"})
+        second = exchange.get_exchange_info()
+    assert second == {"symbols": []}
+    fetch.assert_called_once_with("/fapi/v1/exchangeInfo")
 

@@ -42,6 +42,12 @@ _REQUEST_STATS_LOCK = threading.Lock()
 _REQUEST_STATS = {}
 _MARKET_CACHE_LOCK = threading.Lock()
 _MARKET_CACHE = {}
+_EXCHANGE_INFO_LOCK = threading.Lock()
+_EXCHANGE_INFO_CACHE = None
+_EXCHANGE_INFO_CACHE_EXPIRES = 0.0
+_EXCHANGE_INFO_WARNED_FIELDS = set()
+_USE_CONFIG = object()
+_MILLISECONDS_PER_DAY = 86_400_000
 
 
 def get_request_stats():
@@ -149,77 +155,108 @@ def _get(path, params=None, base_url=None):
 
 
 def get_exchange_info():
-    """Binance USDT-M exchangeInfo yanıtını merkezi HTTP katmanından döner."""
-    return _get("/fapi/v1/exchangeInfo")
+    """Binance exchangeInfo yanitini TTL onbelleginden doner."""
+    global _EXCHANGE_INFO_CACHE, _EXCHANGE_INFO_CACHE_EXPIRES
+    now = time.monotonic()
+    with _EXCHANGE_INFO_LOCK:
+        if _EXCHANGE_INFO_CACHE is not None and now < _EXCHANGE_INFO_CACHE_EXPIRES:
+            return copy.deepcopy(_EXCHANGE_INFO_CACHE)
+    data = _get("/fapi/v1/exchangeInfo")
+    ttl = max(0.0, float(getattr(SETTINGS, "EXCHANGE_INFO_TTL_SEC", 3600)))
+    with _EXCHANGE_INFO_LOCK:
+        _EXCHANGE_INFO_CACHE = copy.deepcopy(data)
+        _EXCHANGE_INFO_CACHE_EXPIRES = time.monotonic() + ttl
+    return data
 
 
-def get_trading_symbols():
-    """USDT-M perpetual, şu an TRADING durumunda olan tüm semboller.
-    Hardcoded liste yok — exchangeInfo'dan canlı çekilir.
-    MAX_SYMBOLS varsa: alfabetik sıralama yerine hacim+momentum
-    composite ranking ile en iyi sembolleri seçer."""
+def _warn_universe_field(field):
+    with _EXCHANGE_INFO_LOCK:
+        should_log = field not in _EXCHANGE_INFO_WARNED_FIELDS
+        _EXCHANGE_INFO_WARNED_FIELDS.add(field)
+    if should_log:
+        _log.warning(f"exchangeInfo icinde {field} alani bulunamadi; ilgili evren filtresi atlandi")
+
+
+def get_trading_symbols(limit=_USE_CONFIG):
+    """USDT-M perpetual, islemdeki sembolleri yapilandirilmis filtrelerle secer."""
+    max_symbols = SETTINGS.MAX_SYMBOLS if limit is _USE_CONFIG else limit
     data = get_exchange_info()
     valid_set = set()
-    for s in data.get("symbols", []):
-        if (
-            s.get("quoteAsset") == SETTINGS.QUOTE_ASSET
-            and s.get("contractType") == "PERPETUAL"
-            and s.get("status") == "TRADING"
-            and s["symbol"] not in SETTINGS.SYMBOL_BLACKLIST
+    min_days = getattr(SETTINGS, "UNIVERSE_MIN_LISTING_DAYS", 0)
+    allowed_types = getattr(SETTINGS, "UNIVERSE_ALLOWED_UNDERLYING_TYPES", ())
+    now_ms = int(time.time() * 1000)
+    for symbol_data in data.get("symbols", []):
+        symbol = symbol_data.get("symbol")
+        if not symbol:
+            continue
+        if not (
+            symbol_data.get("quoteAsset") == SETTINGS.QUOTE_ASSET
+            and symbol_data.get("contractType") == "PERPETUAL"
+            and symbol_data.get("status") == "TRADING"
+            and symbol not in SETTINGS.SYMBOL_BLACKLIST
+            and symbol not in getattr(SETTINGS, "NON_STANDARD_SYMBOLS", ())
         ):
-            valid_set.add(s["symbol"])
+            continue
+        if min_days > 0:
+            onboard = symbol_data.get("onboardDate")
+            if onboard is None:
+                _warn_universe_field("onboardDate")
+            elif (now_ms - onboard) / _MILLISECONDS_PER_DAY < min_days:
+                continue
+        if allowed_types:
+            underlying = symbol_data.get("underlyingType")
+            if underlying is None:
+                _warn_universe_field("underlyingType")
+            elif underlying not in allowed_types:
+                continue
+        valid_set.add(symbol)
 
-    if not SETTINGS.MAX_SYMBOLS:
+    if max_symbols is None or not max_symbols:
         return sorted(valid_set)
 
-    # --- Composite ranking: hacim + momentum ---
     try:
         tickers = get_24hr_tickers()
     except Exception as e:
-        _log.warning(f"24hr ticker alınamadı, alfabetik sıralama kullanılıyor: {e}")
-        return sorted(valid_set)[: SETTINGS.MAX_SYMBOLS]
+        _log.warning(f"24hr ticker alinamadi, alfabetik siralama kullaniliyor: {e}")
+        return sorted(valid_set)[:max_symbols]
 
     rows = []
-    for t in tickers:
-        sym = t.get("symbol")
-        if sym not in valid_set:
+    for ticker in tickers:
+        symbol = ticker.get("symbol")
+        if symbol not in valid_set:
             continue
         try:
-            qv = float(t.get("quoteVolume", 0))
-            pct = abs(float(t.get("priceChangePercent", 0)))
-        except (TypeError, ValueError):
+            quote_volume = float(ticker.get("quoteVolume", 0))
+            momentum = abs(float(ticker.get("priceChangePercent", 0)))
+        except (TypeError, ValueError) as e:
+            _log.debug(f"Ticker sayisal alan parse hatasi ({symbol}): {e}")
             continue
-        # Minimum hacim filtresi (screener ile aynı eşik)
-        if qv < SETTINGS.SCREENER_MIN_QUOTE_VOLUME:
+        if quote_volume < SETTINGS.SCREENER_MIN_QUOTE_VOLUME:
             continue
-        rows.append({"symbol": sym, "quote_volume": qv, "momentum": pct})
+        rows.append({"symbol": symbol, "quote_volume": quote_volume, "momentum": momentum})
 
     if not rows:
-        _log.warning("Composite ranking için yeterli veri yok, alfabetik sıralama")
-        return sorted(valid_set)[: SETTINGS.MAX_SYMBOLS]
+        _log.warning("Composite ranking icin yeterli veri yok, alfabetik siralama")
+        return sorted(valid_set)[:max_symbols]
 
-    # Min-max normalize et
-    vols = [r["quote_volume"] for r in rows]
-    moms = [r["momentum"] for r in rows]
-    v_lo, v_hi = min(vols), max(vols)
-    m_lo, m_hi = min(moms), max(moms)
-    v_rng = v_hi - v_lo if v_hi - v_lo > 1e-12 else 1.0
-    m_rng = m_hi - m_lo if m_hi - m_lo > 1e-12 else 1.0
-
-    for r in rows:
-        v_norm = (r["quote_volume"] - v_lo) / v_rng
-        m_norm = (r["momentum"] - m_lo) / m_rng
-        r["composite"] = (
-            SETTINGS.BRUTE_SORT_W_VOLUME * v_norm
-            + SETTINGS.BRUTE_SORT_W_MOMENTUM * m_norm
+    volumes = [row["quote_volume"] for row in rows]
+    momentums = [row["momentum"] for row in rows]
+    volume_low, volume_high = min(volumes), max(volumes)
+    momentum_low, momentum_high = min(momentums), max(momentums)
+    volume_range = volume_high - volume_low if volume_high - volume_low > 1e-12 else 1.0
+    momentum_range = momentum_high - momentum_low if momentum_high - momentum_low > 1e-12 else 1.0
+    for row in rows:
+        volume_norm = (row["quote_volume"] - volume_low) / volume_range
+        momentum_norm = (row["momentum"] - momentum_low) / momentum_range
+        row["composite"] = (
+            SETTINGS.BRUTE_SORT_W_VOLUME * volume_norm
+            + SETTINGS.BRUTE_SORT_W_MOMENTUM * momentum_norm
         )
-
-    rows.sort(key=lambda r: r["composite"], reverse=True)
-    selected = [r["symbol"] for r in rows[: SETTINGS.MAX_SYMBOLS]]
-
+    rows.sort(key=lambda row: row["composite"], reverse=True)
+    selected = [row["symbol"] for row in rows[:max_symbols]]
     _log.info(
-        f"📋 Composite ranking: {len(rows)} sembolden {len(selected)} seçildi "
-        f"(hacim×{SETTINGS.BRUTE_SORT_W_VOLUME:.0%} + momentum×{SETTINGS.BRUTE_SORT_W_MOMENTUM:.0%})"
+        f"Composite ranking: {len(rows)} sembolden {len(selected)} secildi "
+        f"(hacim x {SETTINGS.BRUTE_SORT_W_VOLUME:.0%} + momentum x {SETTINGS.BRUTE_SORT_W_MOMENTUM:.0%})"
     )
     return selected
 

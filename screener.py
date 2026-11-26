@@ -29,7 +29,7 @@ log = get_logger("screener")
 
 def _load_oi_history():
     if not os.path.exists(SETTINGS.SCREENER_OI_HISTORY_FILE):
-        log.debug("OI history dosyası bulunamadı — ilk çalıştırma, OIΔ% = 0.0 olacak")
+        log.debug("OI history dosyasi yok; ilk turda OI degisimi n/a olacak")
         return {}
     try:
         with open(SETTINGS.SCREENER_OI_HISTORY_FILE) as f:
@@ -59,7 +59,8 @@ def _stage1_shortlist(valid_symbols):
             qv = float(t.get("quoteVolume", 0))
             pct = float(t.get("priceChangePercent", 0))
             base_vol = float(t.get("volume", 0))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError) as e:
+            log.debug(f"Ticker sayisal alan parse hatasi ({sym}): {e}")
             continue
         if qv < SETTINGS.SCREENER_MIN_QUOTE_VOLUME:
             continue
@@ -183,39 +184,29 @@ def _stage3_rank(enriched):
 
 
 def screen_symbols(verbose=True):
-    """Ana giriş noktası: taranacak parite listesini döner."""
-    universe = get_trading_symbols_unbounded()
+    """Ana giris noktasi: taranacak parite listesini doner."""
+    universe = get_trading_symbols(limit=None)
     shortlist = _stage1_shortlist(universe)
     enriched = _stage2_enrich(shortlist)
     ranked = _stage3_rank(enriched)
 
     top = ranked[: SETTINGS.SCREENER_FINAL_COUNT]
-    symbols = [r["symbol"] for r in top]
-
+    symbols = [row["symbol"] for row in top]
     for always in SETTINGS.SCREENER_ALWAYS_INCLUDE:
         if always in universe and always not in symbols:
             symbols.append(always)
 
     if verbose:
-        log.info(f"🔎 Screener: {len(universe)} evrenden {len(shortlist)} ön-eleme, "
-                 f"{len(symbols)} parite seçildi")
-        for r in top[:10]:
-            # Fiyat trendi yön ikonu
-            trend = "📈" if r["price_change_pct"] > 0 else "📉" if r["price_change_pct"] < 0 else "➡️"
-            oi_str = f"OIΔ%={r['oi_change_pct']:+.1f}" if r["oi_change_pct"] != 0.0 else "OIΔ%=bekleniyor"
-            log.info(f"   {trend} {r['symbol']:<12} skor={r['composite_score']:.2f}  "
-                     f"Δ%={r['price_change_pct']:+.1f}  hacim_x={r['volume_surge']:.2f}  "
-                     f"{oi_str}")
-
+        log.info(f"Screener: {len(universe)} evrenden {len(shortlist)} on-eleme, {len(symbols)} parite secildi")
+        for row in top[:10]:
+            change = row["price_change_pct"]
+            trend = "YUKARI" if change > 0 else "ASAGI" if change < 0 else "YATAY"
+            oi = row["oi_change_pct"]
+            surge = row["volume_surge"]
+            oi_text = f"OI degisim%={oi:+.1f}" if oi is not None else "OI degisim%=yok"
+            surge_text = f"{surge:.2f}" if surge is not None else "n/a"
+            log.info(
+                f"   {trend} {row['symbol']:<12} skor={row['composite_score']:.2f}  "
+                f"degisim%={change:+.1f}  hacim_x={surge_text}  {oi_text}"
+            )
     return symbols
-
-
-def get_trading_symbols_unbounded():
-    """exchange.get_trading_symbols() MAX_SYMBOLS ile kısıtlı; screener tüm
-    evreni görmek ister, o yüzden burada sınırı geçici olarak kaldırıyoruz."""
-    original = SETTINGS.MAX_SYMBOLS
-    SETTINGS.MAX_SYMBOLS = None
-    try:
-        return get_trading_symbols()
-    finally:
-        SETTINGS.MAX_SYMBOLS = original

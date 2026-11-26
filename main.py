@@ -63,7 +63,8 @@ class ScanStats:
 
 def process_symbol(symbol, stats: ScanStats, mark_price_map=None):
     df = get_klines(symbol)
-    if df is None or len(df) < max(SETTINGS.SWING_LENGTH * 2, 50) + 5:
+    min_bars = max(max(SETTINGS.SWING_LENGTH * 2, 50) + 5, getattr(SETTINGS, "UNIVERSE_MIN_BARS", 0))
+    if df is None or len(df) < min_bars:
         stats.skipped += 1
         return
 
