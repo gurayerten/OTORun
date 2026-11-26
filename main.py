@@ -13,11 +13,12 @@ from telegram_notify import send_telegram, fmt_entry, fmt_event, fmt_events
 from volume_spike import check_volume_spike, fmt_volume_spike
 from whale_alert import check_whale_alert, fmt_whale_alert, load_mark_price_map
 from funding_radar import scan_funding_radar, fmt_funding_radar
-from market_wide_funding_pulse import run_funding_pulse_check, send_funding_pulse, _load_pulse_state
-from futures_volume_dominance import run_volume_dominance_check, send_volume_dominance, _load_dominance_state
+from market_wide_funding_pulse import run_funding_pulse_check, _load_pulse_state
+from futures_volume_dominance import run_volume_dominance_check, _load_dominance_state
 from exchange_risk_watch import run_risk_watch_check, send_risk_watch, _load_risk_state
-from oi_market_breadth import run_oi_breadth_check, send_oi_breadth, _load_oi_breadth_state
-from market_sentiment_radar import run_sentiment_radar_check, send_sentiment_radar, _load_sentiment_state
+from oi_market_breadth import run_oi_breadth_check, _load_oi_breadth_state
+from market_sentiment_radar import run_sentiment_radar_check, _load_sentiment_state
+from market_context_digest import format_market_context_digest, market_context_digest_due
 from crypto_fear_greed import run_fear_greed_check, send_fear_greed, _load_fng_state
 from coinmarketcap_context import (
     run_cmc_context_check, send_cmc_context,
@@ -525,6 +526,9 @@ if __name__ == "__main__":
         _last_sentiment_radar = 0.0
         _last_fear_greed = 0.0
         _last_cmc_context = 0.0
+        _last_market_context_digest = time.time()
+        market_context_reports = {}
+        market_context_digest_pending = False
 
         while not _shutdown_requested:
             start = time.time()
@@ -558,7 +562,17 @@ if __name__ == "__main__":
                         pulse_state = _load_pulse_state()
                         pulse_rep = run_funding_pulse_check(pulse_state)
                         if pulse_rep:
-                            send_funding_pulse(pulse_rep)
+                            market_context_reports["funding"] = pulse_rep
+                            previous = pulse_rep.get("prev_last_report", {})
+                            unchanged = (
+                                getattr(SETTINGS, "FUNDING_PULSE_SEND_ONLY_ON_CHANGE", True)
+                                and not pulse_rep.get("stale", False)
+                                and previous
+                                and abs(previous.get("median_funding", 0) - pulse_rep.get("median_funding", 0))
+                                < getattr(SETTINGS, "FUNDING_PULSE_CHANGE_EPS", 1e-6)
+                                and previous.get("direction") == pulse_rep.get("direction")
+                            )
+                            market_context_digest_pending |= not unchanged
                         _last_pulse = time.time()
                     except Exception as e:
                         log.error(f"❗ Funding Pulse hatası: {e}")
@@ -571,7 +585,17 @@ if __name__ == "__main__":
                         dominance_state = _load_dominance_state()
                         dominance_rep = run_volume_dominance_check(dominance_state)
                         if dominance_rep:
-                            send_volume_dominance(dominance_rep)
+                            market_context_reports["volume"] = dominance_rep
+                            previous = dominance_rep.get("prev_dominance_state", {})
+                            unchanged = (
+                                getattr(SETTINGS, "FUTURES_VOLUME_DOMINANCE_SEND_ONLY_ON_CHANGE", True)
+                                and not dominance_rep.get("stale", False)
+                                and previous
+                                and abs(previous.get("majors_share", 0) - dominance_rep.get("majors_share", 0))
+                                < getattr(SETTINGS, "FUTURES_VOLUME_DOMINANCE_CHANGE_EPS", 0.5)
+                                and previous.get("direction") == dominance_rep.get("direction")
+                            )
+                            market_context_digest_pending |= not unchanged
                         _last_dominance = time.time()
                     except Exception as e:
                         log.error(f"❗ Futures Volume Dominance hatası: {e}")
@@ -597,7 +621,8 @@ if __name__ == "__main__":
                         oi_breadth_state = _load_oi_breadth_state()
                         oi_breadth_report = run_oi_breadth_check(oi_breadth_state)
                         if oi_breadth_report:
-                            send_oi_breadth(oi_breadth_report)
+                            market_context_reports["oi"] = oi_breadth_report
+                            market_context_digest_pending = True
                         _last_oi_breadth = time.time()
                     except Exception as e:
                         log.error(f"❗ OI Market Breadth hatası: {e}")
@@ -610,10 +635,26 @@ if __name__ == "__main__":
                         sentiment_state = _load_sentiment_state()
                         sentiment_report = run_sentiment_radar_check(sentiment_state)
                         if sentiment_report:
-                            send_sentiment_radar(sentiment_report)
+                            market_context_reports["sentiment"] = sentiment_report
+                            market_context_digest_pending = True
                         _last_sentiment_radar = time.time()
                     except Exception as e:
                         log.error(f"❗ Market Sentiment Radar hatası: {e}")
+
+            now = time.time()
+            if market_context_digest_due(
+                market_context_digest_pending,
+                _last_market_context_digest,
+                now,
+            ):
+                try:
+                    digest = format_market_context_digest(market_context_reports)
+                    if digest:
+                        send_telegram(digest)
+                        _last_market_context_digest = time.time()
+                        market_context_digest_pending = False
+                except Exception as e:
+                    log.warning(f"Piyasa özeti gönderilemedi; sonraki turda yeniden denenecek: {e}")
 
             # --- External Crypto Fear & Greed context (free, no API key) ---
             if getattr(SETTINGS, "CRYPTO_FNG_ENABLED", True):

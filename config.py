@@ -187,6 +187,8 @@ class Settings:
     SENTIMENT_RADAR_SEND_ONLY_ON_CHANGE: bool = True
     SENTIMENT_RADAR_CHANGE_EPS: float = 0.05
     SENTIMENT_RADAR_STALENESS_TOLERANCE_MULT: int = 2
+    MARKET_CONTEXT_DIGEST_INTERVAL_MIN: int = 60  # Değişen piyasa raporlarını tek mesajda toplar.
+    MARKET_CONTEXT_DIGEST_TOP_N: int = 3  # Her bölümde en fazla üç öne çıkan göster.
 
     # --- External broad-market sentiment context (Alternative.me) ---
     CRYPTO_FNG_ENABLED: bool = True
