@@ -58,11 +58,12 @@ def _stage1_shortlist(valid_symbols):
         try:
             qv = float(t.get("quoteVolume", 0))
             pct = float(t.get("priceChangePercent", 0))
+            base_vol = float(t.get("volume", 0))
         except (TypeError, ValueError):
             continue
         if qv < SETTINGS.SCREENER_MIN_QUOTE_VOLUME:
             continue
-        rows.append({"symbol": sym, "quote_volume": qv, "price_change_pct": pct})
+        rows.append({"symbol": sym, "quote_volume": qv, "price_change_pct": pct, "base_volume": base_vol})
 
     if not rows:
         return []
@@ -70,7 +71,7 @@ def _stage1_shortlist(valid_symbols):
     by_volume = sorted(rows, key=lambda r: r["quote_volume"], reverse=True)
     by_momentum = sorted(rows, key=lambda r: abs(r["price_change_pct"]), reverse=True)
 
-    half = SETTINGS.SCREENER_SHORTLIST_SIZE // 2
+    half = max(1, SETTINGS.SCREENER_SHORTLIST_SIZE // 2)
     shortlisted = {r["symbol"]: r for r in by_volume[:half]}
     for r in by_momentum[:half]:
         shortlisted.setdefault(r["symbol"], r)
