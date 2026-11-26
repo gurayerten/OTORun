@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 import main
+import pandas as pd
 
 
 class _FakeFuture:
@@ -50,3 +51,26 @@ def test_no_open_positions_preserves_screened_universe(monkeypatch):
 def test_open_positions_are_added_when_screener_returns_empty(monkeypatch):
     submitted = _run_with_positions(monkeypatch, [], {"XUSDT": {}})
     assert submitted == ["XUSDT"]
+
+
+def test_added_open_position_takes_existing_management_branch_without_new_entry(monkeypatch):
+    frame = pd.DataFrame({
+        "open_time": pd.date_range("2026-01-01", periods=501, freq="15min"),
+        "high": [101.0] * 501,
+        "low": [99.0] * 501,
+        "close": [100.0] * 501,
+        "volume": [1.0] * 501,
+    })
+    update = []
+    monkeypatch.setattr(main, "get_klines", lambda symbol: frame)
+    monkeypatch.setattr(main.state, "has_open", lambda symbol: True)
+    monkeypatch.setattr(main.state, "update_on_bar", lambda *args, **kwargs: update.append(args))
+    monkeypatch.setattr(main.SETTINGS, "USE_VOLUME_SPIKE", False)
+    monkeypatch.setattr(main.SETTINGS, "USE_WHALE_ALERT", False)
+    monkeypatch.setattr(main, "SweepEngine", lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("new entry path")))
+
+    stats = main.ScanStats()
+    main.process_symbol("XUSDT", stats)
+
+    assert stats.scanned == 1
+    assert len(update) == 1
