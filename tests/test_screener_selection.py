@@ -157,6 +157,7 @@ def test_exchange_info_uses_ttl_cache_and_returns_independent_data():
     assert second == {"symbols": []}
     fetch.assert_called_once_with("/fapi/v1/exchangeInfo")
 
+
 def test_detailed_screening_returns_metadata_and_list_wrapper():
     ranked = [{
         "symbol": "AAAUSDT", "composite_score": 0.75, "volume_surge": 2.0,
