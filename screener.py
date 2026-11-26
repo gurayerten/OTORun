@@ -22,6 +22,7 @@ import time
 from config import SETTINGS
 from exchange import get_24hr_tickers, get_trading_symbols, get_open_interest, get_daily_klines
 from logger import get_logger
+from state_manager import _save as _save_json
 
 log = get_logger("screener")
 
@@ -40,37 +41,7 @@ def _load_oi_history():
 
 def _save_oi_history(data):
     path = SETTINGS.SCREENER_OI_HISTORY_FILE
-    d = os.path.dirname(path)
-    if d:
-        os.makedirs(d, exist_ok=True)
-    tmp = path + ".tmp"
-    try:
-        with open(tmp, "w") as f:
-            json.dump(data, f)
-        for attempt in range(5):
-            try:
-                os.replace(tmp, path)
-                return
-            except (PermissionError, OSError):
-                if attempt < 4:
-                    time.sleep(0.05 * (attempt + 1))
-                else:
-                    try:
-                        import shutil
-                        shutil.copy2(tmp, path)
-                        if os.path.exists(tmp):
-                            os.remove(tmp)
-                    except Exception:
-                        pass
-    except Exception as e:
-        log.warning(f"OI history kaydetme uyarısı ({path}): {e}")
-
-
-def _minmax_norm(values):
-    lo, hi = min(values), max(values)
-    if hi - lo < 1e-12:
-        return [0.5 for _ in values]
-    return [(v - lo) / (hi - lo) for v in values]
+    _save_json(path, data)
 
 
 def _stage1_shortlist(valid_symbols):
@@ -108,55 +79,85 @@ def _stage1_shortlist(valid_symbols):
 
 
 def _stage2_enrich(shortlist):
-    """Kısa liste için tek tek (ama küçük listede) hacim sıçraması ve OI
-    değişimini hesapla."""
+    """Kisa listedeki hacim ve acik pozisyon degisim verilerini tamamlar."""
+    now = time.time()
     oi_history = _load_oi_history()
-    new_oi_history = {}
+    keep = getattr(SETTINGS, "SCREENER_OI_HISTORY_KEEP_SEC", 86400)
+    max_age = getattr(SETTINGS, "SCREENER_OI_MAX_AGE_SEC", 0)
+    min_days = getattr(SETTINGS, "SCREENER_MIN_BASELINE_DAYS", 0)
+    source = getattr(SETTINGS, "SCREENER_VOLUME_SURGE_SOURCE", "daily_partial")
+    new_oi_history = {
+        symbol: value for symbol, value in oi_history.items()
+        if isinstance(value, dict) and now - value.get("ts", 0) <= keep
+    }
     enriched = []
     oi_errors = 0
     vol_errors = 0
 
     for row in shortlist:
         sym = row["symbol"]
-
-        # Hacim sıçraması: bugünkü hacim / son N günün ortalaması
-        volume_surge = 1.0
+        volume_surge = None
         try:
             daily = get_daily_klines(sym, SETTINGS.SCREENER_VOLUME_BASELINE_DAYS + 1)
-            if daily is not None and len(daily) >= 2:
-                baseline = daily["volume"].iloc[:-1].mean()  # bugünü hariç tut
-                today_vol = daily["volume"].iloc[-1]
+            if daily is not None and len(daily) >= max(2, min_days + 1):
+                baseline = daily["volume"].iloc[:-1].mean()
                 if baseline > 0:
-                    volume_surge = today_vol / baseline
+                    use_ticker = source == "ticker_24h" and row.get("base_volume", 0) > 0
+                    numerator = row["base_volume"] if use_ticker else daily["volume"].iloc[-1]
+                    volume_surge = numerator / baseline
         except Exception as e:
             vol_errors += 1
-            log.warning(f"Hacim sıçraması hesaplanamadı: {sym} — {e}")
+            log.warning(f"Hacim sicrama hesaplanamadi: {sym}  {e}")
 
-        # OI değişimi: bir önceki tarama turuna göre
-        oi_change_pct = 0.0
+        oi_change_pct = None
         try:
             current_oi = get_open_interest(sym)
-            new_oi_history[sym] = current_oi
-            prev_oi = oi_history.get(sym)
-            if prev_oi:
-                oi_change_pct = (current_oi - prev_oi) / prev_oi * 100
-            else:
-                log.debug(f"OI önceki veri yok (ilk tur): {sym}, mevcut OI={current_oi:.2f}")
+            previous = oi_history.get(sym)
+            if isinstance(previous, dict) and previous.get("oi"):
+                if max_age <= 0 or now - previous.get("ts", 0) <= max_age:
+                    oi_change_pct = (current_oi - previous["oi"]) / previous["oi"] * 100
+            new_oi_history[sym] = {"oi": current_oi, "ts": now}
         except Exception as e:
             oi_errors += 1
-            log.warning(f"OI çekilemedi: {sym} — {e}")
+            log.warning(f"OI cekilemedi: {sym}  {e}")
 
         row["volume_surge"] = volume_surge
         row["oi_change_pct"] = oi_change_pct
         enriched.append(row)
 
     if oi_errors:
-        log.warning(f"⚠️  {oi_errors}/{len(shortlist)} sembolde OI çekilemedi")
+        log.warning(f"Uyari: {oi_errors}/{len(shortlist)} sembolde OI ekilemedi")
     if vol_errors:
-        log.warning(f"⚠️  {vol_errors}/{len(shortlist)} sembolde hacim sıçraması hesaplanamadı")
+        log.warning(f"  {vol_errors}/{len(shortlist)} sembolde hacim sicrama hesaplanamadi")
 
     _save_oi_history(new_oi_history)
     return enriched
+
+
+def _norm(values):
+    out = [0.5] * len(values)
+    indices = [i for i, value in enumerate(values) if value is not None]
+    if len(indices) < 2:
+        return out
+    if getattr(SETTINGS, "SCREENER_RANK_NORMALIZE", False):
+        order = sorted(indices, key=lambda i: values[i])
+        j = 0
+        while j < len(order):
+            k = j
+            while k + 1 < len(order) and values[order[k + 1]] == values[order[j]]:
+                k += 1
+            rank = (j + k) / 2 / (len(order) - 1)
+            for position in range(j, k + 1):
+                out[order[position]] = rank
+            j = k + 1
+        return out
+    low = min(values[i] for i in indices)
+    high = max(values[i] for i in indices)
+    if high - low < 1e-12:
+        return out
+    for i in indices:
+        out[i] = (values[i] - low) / (high - low)
+    return out
 
 
 def _stage3_rank(enriched):
@@ -166,9 +167,9 @@ def _stage3_rank(enriched):
     vol_surge = [r["volume_surge"] for r in enriched]
     oi_change = [r["oi_change_pct"] for r in enriched]
 
-    m_norm = _minmax_norm(momentum)
-    v_norm = _minmax_norm(vol_surge)
-    o_norm = _minmax_norm(oi_change)
+    m_norm = _norm(momentum)
+    v_norm = _norm(vol_surge)
+    o_norm = _norm(oi_change)
 
     for r, m, v, o in zip(enriched, m_norm, v_norm, o_norm):
         r["composite_score"] = (

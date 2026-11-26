@@ -29,6 +29,7 @@ class Settings:
     MIN_REQUEST_INTERVAL: float = 0.08  # global rate-limit guard (~12 req/s)
     HTTP_POOL_SIZE: int = 32
     MARKET_DATA_CACHE_TTL_SECONDS: float = 30.0
+    EXCHANGE_INFO_TTL_SEC: int = 3600
     MAX_RETRIES: int = 3                 # 429/5xx hatalarında maks. yeniden deneme
     RETRY_BASE_DELAY: float = 1.0        # Exponential backoff başlangıç süresi (saniye)
 
@@ -48,6 +49,14 @@ class Settings:
     SCREENER_ALWAYS_INCLUDE: tuple = ("BTCUSDT", "ETHUSDT")  # her zaman taransın
     SCREENER_VOLUME_BASELINE_DAYS: int = 7  # hacim sıçraması için günlük ortalama penceresi
     SCREENER_OI_HISTORY_FILE: str = "state/oi_history.json"
+    SCREENER_OI_MAX_AGE_SEC: int = 0
+    SCREENER_OI_HISTORY_KEEP_SEC: int = 86400
+    SCREENER_VOLUME_SURGE_SOURCE: str = "daily_partial"
+    SCREENER_MIN_BASELINE_DAYS: int = 0
+    SCREENER_RANK_NORMALIZE: bool = False
+    UNIVERSE_MIN_BARS: int = 0
+    UNIVERSE_MIN_LISTING_DAYS: int = 0
+    UNIVERSE_ALLOWED_UNDERLYING_TYPES: tuple = ()
     SCREENER_W_MOMENTUM: float = 0.35
     SCREENER_W_VOLUME_SURGE: float = 0.35
     SCREENER_W_OI_CHANGE: float = 0.30
