@@ -32,7 +32,7 @@ def _load_oi_history():
         log.debug("OI history dosyasi yok; ilk turda OI degisimi n/a olacak")
         return {}
     try:
-        with open(SETTINGS.SCREENER_OI_HISTORY_FILE) as f:
+        with open(SETTINGS.SCREENER_OI_HISTORY_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
     except Exception as e:
         log.warning(f"OI history JSON yükleme hatası: {e}. Boş geçmiş ile başlanıyor.")

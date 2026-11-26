@@ -58,6 +58,13 @@ def test_stage2_all_oi_failures_keep_history_and_old_float_format_is_dropped(tmp
     assert save.call_args.args[0] == {"OTHERUSDT": history["OTHERUSDT"]}
 
 
+def test_oi_history_loads_utf8_symbol_names(tmp_path):
+    history_file = tmp_path / "oi_history.json"
+    history_file.write_text('{"\\u725b\\u6765USDT": {"oi": 1.0, "ts": 2}}', encoding="utf-8")
+    with patch.object(screener.SETTINGS, "SCREENER_OI_HISTORY_FILE", str(history_file)):
+        assert screener._load_oi_history() == {"\u725b\u6765USDT": {"oi": 1.0, "ts": 2}}
+
+
 def test_stage2_rejects_stale_baseline_when_age_limit_is_enabled():
     history = {"AAAUSDT": {"oi": 100.0, "ts": time.time() - 1000}}
     with patch.object(screener, "_load_oi_history", return_value=history), \
